@@ -1,0 +1,76 @@
+package mx.taller.cuentas_api.service.impl;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.util.Optional;
+import mx.taller.cuentas_api.exception.CuentaNoEncontradaException;
+import mx.taller.cuentas_api.model.Cuenta;
+import mx.taller.cuentas_api.repository.CuentaRepository;
+import mx.taller.cuentas_api.service.NumeroCuentaService;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+@ExtendWith(MockitoExtension.class)
+class CuentaServiceImplTest {
+
+    @Mock
+    private CuentaRepository cuentaRepository;
+
+    @Mock
+    private NumeroCuentaService numeroCuentaService;
+
+    @InjectMocks
+    private CuentaServiceImpl cuentaService;
+
+    @Test
+    @DisplayName("P1: abrir pide número, crea la cuenta y la guarda")
+    void abrirCreaYGuardaCuenta() {
+        when(numeroCuentaService.siguiente()).thenReturn("1000000000");
+        when(cuentaRepository.save(any(Cuenta.class))).thenAnswer(invocacion -> {
+            Cuenta cuenta = invocacion.getArgument(0);
+            cuenta.setId(1L);
+            return cuenta;
+        });
+
+        Cuenta creada = cuentaService.abrir("Ana López", new BigDecimal("100.00"));
+
+        assertAll(
+            () -> assertEquals(1L, creada.getId()),
+            () -> assertEquals("1000000000", creada.getNumero()),
+            () -> assertEquals("Ana López", creada.getTitular()),
+            () -> assertEquals(0, new BigDecimal("100.00").compareTo(creada.getSaldo()))
+        );
+        verify(numeroCuentaService).siguiente();
+        verify(cuentaRepository).save(any(Cuenta.class));
+    }
+
+    @Test
+    @DisplayName("P2: consultar devuelve la cuenta que da findById")
+    void consultarDevuelveCuentaExistente() {
+        Cuenta cuenta = new Cuenta("1000000000", "Ana López", new BigDecimal("100.00"));
+        cuenta.setId(1L);
+        when(cuentaRepository.findById(1L)).thenReturn(Optional.of(cuenta));
+
+        Cuenta encontrada = cuentaService.consultar(1L);
+
+        assertSame(cuenta, encontrada);
+        verify(cuentaRepository).findById(1L);
+    }
+
+    @Test
+    @DisplayName("P3: consultar cuenta inexistente lanza CuentaNoEncontradaException")
+    void consultarCuentaInexistenteLanzaExcepcion() {
+        when(cuentaRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(CuentaNoEncontradaException.class, () -> cuentaService.consultar(99L));
+        verify(cuentaRepository).findById(99L);
+    }
+}
