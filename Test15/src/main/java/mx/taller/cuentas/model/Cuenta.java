@@ -1,0 +1,78 @@
+package mx.taller.cuentas.model;
+
+import java.math.BigDecimal;
+import lombok.Getter;
+
+import mx.taller.cuentas.enums.EstatusCuenta;
+import mx.taller.cuentas.exception.DatoInvalidoException;
+import mx.taller.cuentas.exception.MontoInvalidoException;
+import mx.taller.cuentas.exception.SaldoInsuficienteException;
+import mx.taller.cuentas.exception.CuentaBloqueadaException;
+import mx.taller.cuentas.util.MontoUtil;
+
+@Getter
+public class Cuenta {
+
+    private Long id;
+    private String numero;
+    private String titular;
+    private BigDecimal saldo;
+    private EstatusCuenta estatus = EstatusCuenta.ACTIVA;
+
+    public Cuenta(String numero, String titular, BigDecimal saldoInicial) {
+
+        validarTitular(titular);
+
+        if (saldoInicial.compareTo(BigDecimal.ZERO) < 0) {
+            throw new MontoInvalidoException("El saldo inicial no puede ser negativo");
+        }
+
+        this.numero = numero;
+        this.titular = titular;
+        this.saldo = saldoInicial;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void abonar(BigDecimal monto) {
+        validarCuentaActiva();
+        MontoUtil.validarPositivo(monto);
+        this.saldo = this.saldo.add(monto);
+    }
+
+    public void cargar(BigDecimal monto) {
+        validarCuentaActiva();
+        MontoUtil.validarPositivo(monto);
+
+        if (this.saldo.compareTo(monto) < 0) {
+            throw new SaldoInsuficienteException("Saldo insuficiente");
+        }
+
+        this.saldo = this.saldo.subtract(monto);
+    }
+
+    public void bloquear() {
+        this.estatus = EstatusCuenta.BLOQUEADA;
+    }
+
+    public void desbloquear() {
+        this.estatus = EstatusCuenta.ACTIVA;
+    }
+
+    private void validarCuentaActiva() {
+        if (this.estatus == EstatusCuenta.BLOQUEADA) {
+            throw new CuentaBloqueadaException("La cuenta esta bloqueada");
+        }
+    }
+  public void actualizarTitular(String titular) {
+    validarTitular(titular);
+    this.titular = titular;
+}
+private void validarTitular(String titular) {
+    if (titular == null || titular.isBlank()) {
+        throw new DatoInvalidoException("El titular es obligatorio");
+    }
+}
+}
