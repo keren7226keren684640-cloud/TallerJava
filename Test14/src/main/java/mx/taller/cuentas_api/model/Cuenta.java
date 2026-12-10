@@ -1,0 +1,66 @@
+package mx.taller.cuentas_api.model;
+
+
+import java.math.BigDecimal;
+import lombok.Getter;
+import lombok.Setter;
+import mx.taller.cuentas_api.exception.SaldoInsuficienteException;
+import mx.taller.cuentas_api.exception.DatoInvalidoException;
+import mx.taller.cuentas_api.exception.MontoInvalidoException;
+import mx.taller.cuentas_api.util.MontoUtil;
+
+
+@Getter
+public class Cuenta {
+    @Setter
+
+
+    private Long id;
+    private String numero;
+    private String nombre;
+    private BigDecimal saldo;
+
+
+    //Ciclo 1: crea una cuenta con número, titular y saldo inicial en cero
+    public Cuenta(String numero, String nombre, BigDecimal saldoInicial) {
+        this.numero = numero;
+        crearTitular(nombre);
+        if (saldoInicial.compareTo(BigDecimal.ZERO) < 0) {
+            throw new MontoInvalidoException("El saldo inicial no puede ser negativo");
+        }
+        this.saldo = saldoInicial;
+    }
+
+
+    //Ciclo 8 R3: saldo insuficiente
+    public void cargar(BigDecimal monto) {
+        if (saldo.compareTo(monto) < 0) {
+            throw new SaldoInsuficienteException("El saldo es insuficiente");
+        }
+        saldo = saldo.subtract(monto);
+    }
+
+    //Ciclo 2: Crear titular si es null o vacío 
+    public void crearTitular(String nombre) {
+        if (nombre == null || nombre.trim().isEmpty()) {
+            throw new DatoInvalidoException("El titular no puede ser vacío o nulo");
+        }
+        this.nombre = nombre;
+    }
+
+
+    //Abonar cuenta
+    public void abonar(BigDecimal monto) {
+        MontoUtil.validarPositivo(monto);
+        validarActiva();
+        saldo = saldo.add(monto);
+    }
+
+    //Validar cuanta activa
+    private void validarActiva() {
+        if (saldo == null) {
+            throw new DatoInvalidoException("La cuenta no está activa");
+        }
+    }
+
+}
