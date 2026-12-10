@@ -1,0 +1,46 @@
+package mx.taller.cuentas_api.service.impl;
+
+import java.math.BigDecimal;
+import java.util.List;
+import mx.taller.cuentas_api.model.Cuenta;
+import mx.taller.cuentas_api.repository.CuentaRepository;
+import mx.taller.cuentas_api.service.CuentaService;
+import mx.taller.cuentas_api.service.NumeroCuentaService;
+
+public class CuentaServiceImpl implements CuentaService {
+
+    private final CuentaRepository cuentaRepository;
+    private final NumeroCuentaService numeroCuentaService;
+
+    public CuentaServiceImpl(CuentaRepository cuentaRepository, NumeroCuentaService numeroCuentaService) {
+        this.cuentaRepository = cuentaRepository;
+        this.numeroCuentaService = numeroCuentaService;
+    }
+
+    @Override
+    public Cuenta abrir(String titular, BigDecimal saldoInicial) {
+        String numero = numeroCuentaService.siguiente();
+        Cuenta cuenta = new Cuenta(numero, titular, saldoInicial);
+        return cuentaRepository.save(cuenta);
+    }
+
+    @Override
+    public Cuenta consultar(Long id) {
+        return cuentaRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public List<Cuenta> listar() {
+        throw new UnsupportedOperationException("Pendiente: listar");
+    }
+
+    @Override
+    public Cuenta actualizarTitular(Long id, String nuevoTitular) {
+        throw new UnsupportedOperationException("Pendiente: actualizarTitular");
+    }
+
+    @Override
+    public void cerrar(Long id) {
+        throw new UnsupportedOperationException("Pendiente: cerrar");
+    }
+}
