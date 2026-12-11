@@ -34,4 +34,10 @@ public class Cliente {
         this.correo = correo;
         this.activo = true;
     }
+
+    public void actualizar(String nombre, String correo, boolean activo) {
+        this.nombre = nombre;
+        this.correo = correo;
+        this.activo = activo;
+    }
 }
